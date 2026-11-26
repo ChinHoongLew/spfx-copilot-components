@@ -6,6 +6,7 @@ import { Flag16Filled, Mail20Regular } from '@fluentui/react-icons';
 import type { IMailItem } from '../../models/myDay';
 import { formatTimeAgo } from '../../utils/datetime';
 import DashboardCard from './DashboardCard';
+import { ItemLink, useOpenAppLink } from '../MyDayLinks';
 
 const useStyles = makeStyles({
   list: {
@@ -100,25 +101,28 @@ const useStyles = makeStyles({
   }
 });
 
-export interface IImportantMailProps {
+export interface ILatestMailProps {
   mail: IMailItem[];
   now: Date;
 }
 
-/** Important / flagged inbox highlights with sender face avatars. */
-const ImportantMail: React.FunctionComponent<IImportantMailProps> = ({ mail, now }) => {
+/** The card lists at most this many messages; "Open Outlook" shows the rest. */
+const MAX_VISIBLE_MAIL = 5;
+
+/** Newest Inbox messages with sender avatars, unread dots and flags. */
+const LatestMail: React.FunctionComponent<ILatestMailProps> = ({ mail, now }) => {
+  const openApp = useOpenAppLink('mail');
   const styles = useStyles();
 
-  const items = React.useMemo(() => {
-    const important = mail.filter((m) => m.importance === 'high' || m.flagged || !m.isRead);
-    const source = important.length > 0 ? important : mail;
-    return [...source].sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
-  }, [mail]);
+  const items = React.useMemo(
+    () => [...mail].sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()).slice(0, MAX_VISIBLE_MAIL),
+    [mail]
+  );
 
   return (
-    <DashboardCard title="Important mail" icon={<Mail20Regular />} action={{ label: 'Open Outlook' }}>
+    <DashboardCard title="Latest mail" icon={<Mail20Regular />} action={{ label: 'Open Outlook', onClick: openApp }}>
       {items.length === 0 ? (
-        <Text className={styles.empty}>You&apos;re all caught up on important mail.</Text>
+        <Text className={styles.empty}>No recent mail in your Inbox.</Text>
       ) : (
         <div className={styles.list}>
           {items.map((m) => (
@@ -142,9 +146,11 @@ const ImportantMail: React.FunctionComponent<IImportantMailProps> = ({ mail, now
                 </div>
                 <div className={styles.subjectRow}>
                   {m.flagged && <Flag16Filled className={styles.flag} />}
-                  <Text size={300} className={styles.subject}>
-                    {m.subject}
-                  </Text>
+                  <ItemLink url={m.webLink} title={`Open ${m.subject} in Outlook`}>
+                    <Text size={300} className={styles.subject}>
+                      {m.subject}
+                    </Text>
+                  </ItemLink>
                 </div>
                 <Text size={200} className={styles.preview}>
                   {m.preview}
@@ -158,4 +164,4 @@ const ImportantMail: React.FunctionComponent<IImportantMailProps> = ({ mail, now
   );
 };
 
-export default ImportantMail;
+export default LatestMail;

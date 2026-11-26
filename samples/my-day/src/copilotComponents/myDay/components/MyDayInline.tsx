@@ -8,7 +8,7 @@ import type { IMyDayData } from '../models/myDay';
 import { fadeIn } from '../utils/motion';
 import AgendaTimeline from './fullscreen/AgendaTimeline';
 import TasksPanel from './fullscreen/TasksPanel';
-import ImportantMail from './fullscreen/ImportantMail';
+import LatestMail from './fullscreen/LatestMail';
 import { planMyDay } from '../services/planMyDay';
 import InlineDetailHeader from './inline/InlineDetailHeader';
 import InlineSummary from './inline/InlineSummary';
@@ -81,7 +81,7 @@ const MyDayInline: React.FunctionComponent<IMyDayInlineProps> = (props) => {
       break;
     }
     case 'mail':
-      content = <><InlineDetailHeader onBack={back} /><ImportantMail mail={data.mail} now={now} /></>;
+      content = <><InlineDetailHeader onBack={back} /><LatestMail mail={data.mail} now={now} /></>;
       break;
     case 'meetings':
       content = (
@@ -92,10 +92,11 @@ const MyDayInline: React.FunctionComponent<IMyDayInlineProps> = (props) => {
       );
       break;
     case 'tasks':
+      // Same task list as the full-screen view, so both modes always agree.
       content = (
         <>
           <InlineDetailHeader onBack={back} />
-          <TasksPanel tasks={data.tasks.filter(task => task.due?.toDateString() === now.toDateString())} now={now} onToggleTask={onTaskToggle} />
+          <TasksPanel tasks={data.tasks} now={now} onToggleTask={onTaskToggle} />
         </>
       );
       break;

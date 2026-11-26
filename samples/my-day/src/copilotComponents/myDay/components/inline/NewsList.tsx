@@ -6,6 +6,7 @@ import { Image20Regular } from '@fluentui/react-icons';
 import type { INewsItem } from '../../models/myDay';
 import { formatTimeAgo } from '../../utils/datetime';
 import InlineDetailHeader from './InlineDetailHeader';
+import { ItemLink } from '../MyDayLinks';
 
 const useStyles = makeStyles({
   root: {
@@ -166,9 +167,11 @@ const NewsList: React.FunctionComponent<INewsListProps> = (props) => {
                     {formatTimeAgo(n.publishedAt, now)}
                   </Text>
                 </div>
-                <Text size={300} className={styles.title}>
-                  {n.title}
-                </Text>
+                <ItemLink url={n.webUrl} title={`Open ${n.title}`}>
+                  <Text size={300} className={styles.title}>
+                    {n.title}
+                  </Text>
+                </ItemLink>
                 {n.summary && (
                   <Text size={200} className={styles.summary}>
                     {n.summary}

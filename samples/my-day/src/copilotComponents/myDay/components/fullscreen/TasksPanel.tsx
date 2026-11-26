@@ -6,6 +6,7 @@ import { CheckmarkCircle20Regular } from '@fluentui/react-icons';
 import type { ITask } from '../../models/myDay';
 import { formatTimeUntil } from '../../utils/datetime';
 import DashboardCard from './DashboardCard';
+import { ItemLink, useOpenAppLink } from '../MyDayLinks';
 
 const RING_SIZE = 56;
 const RING_STROKE = 6;
@@ -121,8 +122,12 @@ export interface ITasksPanelProps {
   onToggleTask: (id: string) => void;
 }
 
+/** The card lists at most this many tasks; "View all tasks" opens Planner for the rest. */
+const MAX_VISIBLE_TASKS = 5;
+
 /** Task state belongs to the invocation so display-mode changes retain it. */
 const TasksPanel: React.FunctionComponent<ITasksPanelProps> = ({ tasks, now, onToggleTask: toggle }) => {
+  const openApp = useOpenAppLink('tasks');
   const styles = useStyles();
 
   const completedIds = new Set(tasks.filter(task => task.completed).map(task => task.id));
@@ -131,13 +136,21 @@ const TasksPanel: React.FunctionComponent<ITasksPanelProps> = ({ tasks, now, onT
   const completed = tasks.filter((t) => completedIds.has(t.id)).length;
   const dueToday = tasks.filter(task => !task.completed && task.due?.toDateString() === now.toDateString()).length;
   const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+  // Show the most pressing tasks: earliest due first (undated last), then high importance.
+  // Completion is deliberately not a sort key, so a just-ticked task stays in place.
+  const importanceRank = { high: 0, normal: 1, low: 2 };
+  const visibleTasks = [...tasks]
+    .sort((a, b) =>
+      (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity) ||
+      importanceRank[a.importance] - importanceRank[b.importance])
+    .slice(0, MAX_VISIBLE_TASKS);
   const dashOffset = RING_CIRC * (1 - pct / 100);
 
   return (
     <DashboardCard
       title="Tasks"
       icon={<CheckmarkCircle20Regular />}
-      action={{ label: 'View all tasks' }}
+      action={{ label: 'View all tasks', onClick: openApp }}
     >
       <div className={styles.summary}>
         <div className={styles.ring}>
@@ -168,7 +181,7 @@ const TasksPanel: React.FunctionComponent<ITasksPanelProps> = ({ tasks, now, onT
         <Text className={styles.empty}>You&apos;re all caught up.</Text>
       ) : (
         <div className={styles.list}>
-          {tasks.map((t) => {
+          {visibleTasks.map((t) => {
             const done = completedIds.has(t.id);
             return (
               <div key={t.id} className={styles.row}>
@@ -177,9 +190,11 @@ const TasksPanel: React.FunctionComponent<ITasksPanelProps> = ({ tasks, now, onT
                   onChange={() => toggle(t.id)}
                   aria-label={t.title}
                 />
-                <Text className={mergeClasses(styles.title, done && styles.titleDone)}>
-                  {t.title}
-                </Text>
+                <ItemLink url={t.webLink} title={`Open ${t.title} in Planner`}>
+                  <Text className={mergeClasses(styles.title, done && styles.titleDone)}>
+                    {t.title}
+                  </Text>
+                </ItemLink>
                 {!done && t.importance === 'high' && (
                   <Text size={200} className={styles.high}>
                     High

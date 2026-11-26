@@ -7,13 +7,13 @@ import type { IMyDayCopilotComponentProperties } from '../MyDayCopilotComponentP
 import type { IMyDayData } from '../models/myDay';
 import { fadeInUp } from '../utils/motion';
 import { useMyDaySettings, type PanelId } from '../utils/settings';
+import { useLiveWeather } from '../utils/useLiveWeather';
 import AgendaTimeline from './fullscreen/AgendaTimeline';
 import FullscreenHero from './fullscreen/FullscreenHero';
-import ImportantMail from './fullscreen/ImportantMail';
+import LatestMail from './fullscreen/LatestMail';
 import NewsWall from './fullscreen/NewsWall';
 import PlanMyDayPanel from './fullscreen/PlanMyDayPanel';
 import PlanYourDayBanner from './fullscreen/PlanYourDayBanner';
-import QuickActionsPanel from './fullscreen/QuickActionsPanel';
 import SettingsPanel from './fullscreen/SettingsPanel';
 import TasksPanel from './fullscreen/TasksPanel';
 
@@ -29,6 +29,8 @@ export interface IMyDayFullscreenProps extends IMyDayCopilotComponentProperties 
   onPanelChange: (panel: MyDayPanel) => void;
   /** Color theme advertised by the Copilot host. */
   theme?: SPCopilotTheme;
+  /** When `true`, the weather card shows live weather instead of `data.weather`. */
+  liveWeather?: boolean;
 }
 
 export type MyDayPanel = 'none' | 'plan' | 'settings';
@@ -140,6 +142,11 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
   const styles = useStyles();
   const { data, now, onTaskToggle, openPanel, onPanelChange: setOpenPanel } = props;
   const [settings, updateSettings] = useMyDaySettings();
+  // Settings override the Microsoft 365 profile location.
+  const weatherCity = settings.city.trim() || data.profileLocation?.city || '';
+  const weatherCountry = settings.city.trim() ? settings.country : settings.country || data.profileLocation?.country || '';
+  const liveWeather = useLiveWeather(Boolean(props.liveWeather), weatherCity, weatherCountry);
+  const weather = props.liveWeather ? liveWeather : data.weather;
 
   const isPanelVisible = (id: PanelId): boolean =>
     settings.visiblePanels.indexOf(id) !== -1;
@@ -167,7 +174,7 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
     middleColumn.push(<TasksPanel key="tasks" tasks={data.tasks} now={now} onToggleTask={onTaskToggle} />);
   }
   if (isPanelVisible('mail')) {
-    middleColumn.push(<ImportantMail key="mail" mail={data.mail} now={now} />);
+    middleColumn.push(<LatestMail key="mail" mail={data.mail} now={now} />);
   }
   if (middleColumn.length > 0) {
     columns.push(
@@ -180,9 +187,6 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
   const rightColumn: React.ReactNode[] = [];
   if (isPanelVisible('news')) {
     rightColumn.push(<NewsWall key="news" news={data.news} now={now} />);
-  }
-  if (isPanelVisible('quickActions') && data.quickActions && data.quickActions.length > 0) {
-    rightColumn.push(<QuickActionsPanel key="quickActions" actions={data.quickActions} />);
   }
   if (rightColumn.length > 0) {
     columns.push(
@@ -199,7 +203,7 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
           <div className={enterAt(0)}>
             <FullscreenHero
               user={data.user}
-              weather={data.weather}
+              weather={weather}
               now={now}
               useFahrenheit={settings.useFahrenheit}
               onOpenSettings={() => setOpenPanel('settings')}
@@ -239,6 +243,7 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
           settings={settings}
           onChange={updateSettings}
           onDismiss={() => setOpenPanel('none')}
+          profileLocation={data.profileLocation}
         />
       )}
     </div>

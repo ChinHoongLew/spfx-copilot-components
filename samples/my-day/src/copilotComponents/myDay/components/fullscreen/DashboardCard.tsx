@@ -65,7 +65,7 @@ const useStyles = makeStyles({
 export interface IDashboardCardProps {
   title: string;
   icon?: React.ReactElement;
-  /** Optional trailing link (e.g. "View all"). No-op in the mock. */
+  /** Optional trailing link (e.g. "View all"). No-op when `onClick` is not provided. */
   action?: { label: string; onClick?: () => void };
   className?: string;
   children: React.ReactNode;

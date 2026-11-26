@@ -111,7 +111,7 @@ export interface IGraphMessage {
   /**
    * Not a standard `message` field — in a real tenant the sender photo comes
    * from `/users/{id}/photo/$value`. Included here so the mock can carry a face
-   * for the "Important mail" avatars.
+   * for the "Latest mail" avatars.
    */
   senderPhotoUrl?: string;
 }

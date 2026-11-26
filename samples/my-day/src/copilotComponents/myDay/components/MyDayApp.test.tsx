@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import MyDayApp from './MyDayApp';
 import type { IMyDayCopilotComponentProperties } from '../MyDayCopilotComponentProperties';
 import { planMyDay } from '../services/planMyDay';
-import { MockMyDayDataService } from '../services/MockMyDayDataService';
+import { buildMockMyDay } from '../services/MockMyDayDataService';
 
 type Focus = NonNullable<IMyDayCopilotComponentProperties['focus']>;
 describe('My Day focused React 18 experience', () => {
@@ -44,6 +44,12 @@ describe('My Day focused React 18 experience', () => {
     expect(restored?.checked).toBe(checked);
     expect(container.querySelector('[data-my-day-view]')?.getAttribute('data-my-day-view')).toBe('tasks');
   });
+  test('the tasks card lists at most five tasks in both display modes', () => {
+    render('tasks');
+    expect(container.querySelectorAll('input[type="checkbox"]').length).toBe(5);
+    render('tasks', 'fullscreen');
+    expect(container.querySelectorAll('input[type="checkbox"]').length).toBe(5);
+  });
   test('a fresh focused invocation does not keep an unrelated previous drill-down', () => {
     render('meetings');
     render('mail');
@@ -51,7 +57,7 @@ describe('My Day focused React 18 experience', () => {
   });
   test('focus planning is deterministic and never mutates source tasks', () => {
     const now = new Date(2026, 9, 20, 9);
-    const data = new MockMyDayDataService().getMyDay(now);
+    const data = buildMockMyDay(now);
     const before = data.tasks.map(task => task.completed);
     expect(planMyDay(data, now)).toEqual(planMyDay(data, now));
     expect(data.tasks.map(task => task.completed)).toEqual(before);

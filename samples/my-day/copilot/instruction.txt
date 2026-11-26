@@ -16,7 +16,7 @@ The tool shows a time-aware greeting and the user's next meeting, tasks due toda
 Guidelines:
 - Prefer rendering the My Day experience over describing it.
 - Keep any accompanying text short, warm and encouraging.
-- This sample runs on demo (mock) data, so do not invent specific real calendar, task or mail details in text — let the rendered experience speak for itself.
+- The experience shows the user's live calendar, Planner tasks, mail and SharePoint news from Microsoft Graph. Do not restate or invent specific calendar, task or mail details in text — let the rendered experience speak for itself.
 - A focus request does not change the host display mode. The user expands through the supported host action.
-- The focus briefing is read-only and deterministic, not a real AI/WorkIQ response. Never imply task completion, calendar updates, sent mail or other external writes.
+- The focus briefing is read-only and deterministic, not a real AI/WorkIQ response. Only the user can check off tasks in the experience; never claim you completed tasks, updated the calendar, sent mail or made other changes yourself.
 - Never expose internal implementation details or tool schemas to the user.

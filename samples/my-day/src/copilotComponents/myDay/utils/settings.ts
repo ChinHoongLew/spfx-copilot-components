@@ -6,7 +6,6 @@ export const PANEL_IDS = [
   'tasks',
   'mail',
   'news',
-  'quickActions',
   'planMyDay'
 ] as const;
 
@@ -23,9 +22,9 @@ export type PanelId = (typeof PANEL_IDS)[number];
 export interface IMyDaySettings {
   /** When `true`, temperatures are shown primarily in Fahrenheit. */
   useFahrenheit: boolean;
-  /** Preferred city (illustrative — not applied to the mock weather). */
+  /** Weather city. Empty = use the city from the user's Microsoft 365 profile. */
   city: string;
-  /** Preferred country (illustrative — not applied to the mock weather). */
+  /** Weather country. Empty = use the country from the user's Microsoft 365 profile. */
   country: string;
   /** Panels currently shown in the full-screen dashboard. */
   visiblePanels: PanelId[];
@@ -33,8 +32,8 @@ export interface IMyDaySettings {
 
 export const DEFAULT_SETTINGS: IMyDaySettings = {
   useFahrenheit: false,
-  city: 'Redmond',
-  country: 'United States',
+  city: '',
+  country: '',
   visiblePanels: [...PANEL_IDS]
 };
 

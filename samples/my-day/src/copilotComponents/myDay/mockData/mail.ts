@@ -4,7 +4,7 @@ import { people } from './people';
 /**
  * Mock messages shaped like Microsoft Graph `message`, with relative
  * `receivedOffsetMin` offsets resolved against `now`. Includes unread, important
- * and flagged items for the full-screen "Important mail" card. Senders are the
+ * and flagged items for the full-screen "Latest mail" card. Senders are the
  * standard Microsoft 365 demo personas (see `people.ts`) and carry an embedded
  * face photo (`senderPhotoUrl`) for the mail avatars.
  */

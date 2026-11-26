@@ -6,6 +6,7 @@ import { Image24Regular, News20Regular } from '@fluentui/react-icons';
 import type { INewsItem } from '../../models/myDay';
 import { formatTimeAgo } from '../../utils/datetime';
 import DashboardCard from './DashboardCard';
+import { ItemLink, useOpenAppLink } from '../MyDayLinks';
 
 const useStyles = makeStyles({
   grid: {
@@ -119,11 +120,12 @@ export interface INewsWallProps {
 
 /** 2-up news wall with image thumbnails, source and author byline. */
 const NewsWall: React.FunctionComponent<INewsWallProps> = ({ news, now }) => {
+  const openApp = useOpenAppLink('news');
   const styles = useStyles();
   const items = news.slice(0, 4);
 
   return (
-    <DashboardCard title="News" icon={<News20Regular />} action={{ label: 'View all' }}>
+    <DashboardCard title="News" icon={<News20Regular />} action={{ label: 'View all', onClick: openApp }}>
       {items.length === 0 ? (
         <Text className={styles.empty}>No news right now — check back later.</Text>
       ) : (
@@ -144,9 +146,11 @@ const NewsWall: React.FunctionComponent<INewsWallProps> = ({ news, now }) => {
                     {formatTimeAgo(n.publishedAt, now)}
                   </Text>
                 </div>
-                <Text size={300} className={styles.title}>
-                  {n.title}
-                </Text>
+                <ItemLink url={n.webUrl} title={`Open ${n.title}`}>
+                  <Text size={300} className={styles.title}>
+                    {n.title}
+                  </Text>
+                </ItemLink>
                 {n.author && (
                   <span className={styles.byline}>
                     <Avatar

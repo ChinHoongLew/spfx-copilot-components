@@ -18,9 +18,8 @@ import RightPanel from './RightPanel';
 const PANELS: { id: PanelId; label: string }[] = [
   { id: 'agenda', label: 'Agenda' },
   { id: 'tasks', label: 'Tasks' },
-  { id: 'mail', label: 'Important mail' },
+  { id: 'mail', label: 'Latest mail' },
   { id: 'news', label: 'News' },
-  { id: 'quickActions', label: 'Quick actions' },
   { id: 'planMyDay', label: 'Plan my day' }
 ];
 
@@ -56,18 +55,21 @@ export interface ISettingsPanelProps {
   /** Applies a partial update to the session-backed settings. */
   onChange: (patch: Partial<IMyDaySettings>) => void;
   onDismiss: () => void;
+  /** Location from the user's Microsoft 365 profile, shown as the default. */
+  profileLocation?: { city?: string; country?: string };
 }
 
 /**
  * Settings drawer. In this demo the settings are **intentionally** persisted to
  * the browser session (sessionStorage) rather than to a server, so changes are
- * remembered for the current session only. The temperature unit is applied live
- * to the full-screen weather card; the remaining controls are illustrative.
+ * remembered for the current session only. The temperature unit and location
+ * drive the full-screen weather card; panel toggles re-flow the dashboard.
  */
 const SettingsPanel: React.FunctionComponent<ISettingsPanelProps> = ({
   settings,
   onChange,
-  onDismiss
+  onDismiss,
+  profileLocation
 }) => {
   const styles = useStyles();
 
@@ -130,12 +132,23 @@ const SettingsPanel: React.FunctionComponent<ISettingsPanelProps> = ({
         <Text className={styles.sectionTitle}>Location</Text>
         <div className={styles.row}>
           <Field label="City" style={{ flexGrow: 1 }}>
-            <Input value={settings.city} onChange={(_, d) => onChange({ city: d.value })} />
+            <Input
+              value={settings.city}
+              placeholder={profileLocation?.city || 'e.g. Kuala Lumpur'}
+              onChange={(_, d) => onChange({ city: d.value })}
+            />
           </Field>
           <Field label="Country" style={{ flexGrow: 1 }}>
-            <Input value={settings.country} onChange={(_, d) => onChange({ country: d.value })} />
+            <Input
+              value={settings.country}
+              placeholder={profileLocation?.country || 'e.g. Malaysia'}
+              onChange={(_, d) => onChange({ country: d.value })}
+            />
           </Field>
         </div>
+        <Text size={200}>
+          Used for the weather card. Leave empty to use your Microsoft 365 profile location.
+        </Text>
       </div>
     </RightPanel>
   );

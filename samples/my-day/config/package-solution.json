@@ -7,6 +7,13 @@
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
+    "webApiPermissionRequests": [
+      { "resource": "Microsoft Graph", "scope": "User.Read" },
+      { "resource": "Microsoft Graph", "scope": "Calendars.Read" },
+      { "resource": "Microsoft Graph", "scope": "Tasks.ReadWrite" },
+      { "resource": "Microsoft Graph", "scope": "Mail.Read" },
+      { "resource": "Microsoft Graph", "scope": "Sites.Read.All" }
+    ],
     "developer": {
       "name": "Microsoft 365 PnP Community",
       "websiteUrl": "https://pnp.github.io/",

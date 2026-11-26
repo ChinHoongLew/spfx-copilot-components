@@ -107,7 +107,7 @@ const glyphFor = (condition: string, now: Date): { icon: React.ReactElement; war
     : { icon: <WeatherSunnyRegular />, warm: true };
 };
 
-/** Compact current-conditions card for the full-screen hero (mock data). */
+/** Compact current-conditions card for the full-screen hero (live or sample weather). */
 const WeatherCard: React.FunctionComponent<IWeatherCardProps> = ({ weather, now, useFahrenheit }) => {
   const styles = useStyles();
 
@@ -137,14 +137,16 @@ const WeatherCard: React.FunctionComponent<IWeatherCardProps> = ({ weather, now,
         <Text size={200} className={styles.condition}>
           {weather.condition} · {weather.location}
         </Text>
-        <span className={styles.meta}>
-          <span className={styles.aqi}>
-            <LeafOne16Regular />
-            <Text size={200}>
-              AQI {weather.airQualityIndex} · {weather.airQualityLabel}
-            </Text>
+        {weather.airQualityIndex !== undefined && (
+          <span className={styles.meta}>
+            <span className={styles.aqi}>
+              <LeafOne16Regular />
+              <Text size={200}>
+                AQI {weather.airQualityIndex} · {weather.airQualityLabel}
+              </Text>
+            </span>
           </span>
-        </span>
+        )}
       </div>
     </div>
   );

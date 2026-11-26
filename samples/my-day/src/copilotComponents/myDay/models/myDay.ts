@@ -35,6 +35,10 @@ export interface ITask {
   importance: Importance;
   completed: boolean;
   webLink?: string;
+  /** Live data only: where the task lives, so a check-off can be saved back. */
+  source?: 'planner';
+  /** Planner concurrency tag required on updates (`source: 'planner'`). */
+  etag?: string;
 }
 
 export interface INewsItem {
@@ -76,24 +80,28 @@ export interface IMyDayData {
   mail: IMailItem[];
   weather?: IWeather;
   quickActions?: IQuickAction[];
+  /** City / country from the user's Microsoft 365 profile (default weather location). */
+  profileLocation?: { city?: string; country?: string };
+  /** Sections that could not be loaded (e.g. a Graph permission not yet approved). */
+  warnings?: string[];
 }
 
 export interface IMyDayModelSnapshot extends Record<string, unknown> {
-  readonly source: 'mock';
+  readonly source: 'mock' | 'graph';
   readonly mode: string;
   readonly focus: string;
   readonly panel: string;
   readonly summary: string;
 }
 
-/** Current-conditions weather shown in the full-screen hero (mock only). */
+/** Current-conditions weather shown in the full-screen hero. */
 export interface IWeather {
   temperatureC: number;
   temperatureF: number;
   condition: string;
   location: string;
-  airQualityIndex: number;
-  airQualityLabel: string;
+  airQualityIndex?: number;
+  airQualityLabel?: string;
 }
 
 /** A quick-action tile in the full-screen view (mock / no-op). */

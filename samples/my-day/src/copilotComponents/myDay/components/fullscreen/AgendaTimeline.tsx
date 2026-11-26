@@ -6,6 +6,7 @@ import { CalendarLtr20Regular, VideoRegular } from '@fluentui/react-icons';
 import type { IMeeting } from '../../models/myDay';
 import { formatTime, formatTimeRange, formatTimeUntil } from '../../utils/datetime';
 import DashboardCard from './DashboardCard';
+import { ItemLink, MyDayLinksContext, useOpenAppLink } from '../MyDayLinks';
 
 type MeetingStatus = 'past' | 'current' | 'next' | 'upcoming';
 
@@ -110,6 +111,8 @@ export interface IAgendaTimelineProps {
 
 /** Vertical agenda rail highlighting the current / next meeting. */
 const AgendaTimeline: React.FunctionComponent<IAgendaTimelineProps> = ({ meetings, now }) => {
+  const openApp = useOpenAppLink('calendar');
+  const links = React.useContext(MyDayLinksContext);
   const styles = useStyles();
 
   const sorted = React.useMemo(
@@ -136,7 +139,7 @@ const AgendaTimeline: React.FunctionComponent<IAgendaTimelineProps> = ({ meeting
     <DashboardCard
       title="Agenda"
       icon={<CalendarLtr20Regular />}
-      action={{ label: 'View calendar' }}
+      action={{ label: 'View calendar', onClick: openApp }}
     >
       {sorted.length === 0 ? (
         <Text className={styles.empty}>No meetings today — enjoy the open calendar.</Text>
@@ -162,9 +165,11 @@ const AgendaTimeline: React.FunctionComponent<IAgendaTimelineProps> = ({ meeting
                     status === 'past' && styles.contentPast
                   )}
                 >
-                  <Text className={styles.subject} block>
-                    {m.subject}
-                  </Text>
+                  <ItemLink url={m.webLink} title={`Open ${m.subject} in Outlook`}>
+                    <Text className={styles.subject} block>
+                      {m.subject}
+                    </Text>
+                  </ItemLink>
                   <div className={styles.metaRow}>
                     <Text size={200} className={styles.meta}>
                       {formatTimeRange(m.start, m.end)}
@@ -193,7 +198,13 @@ const AgendaTimeline: React.FunctionComponent<IAgendaTimelineProps> = ({ meeting
                   </div>
                   {active && m.isOnline && (
                     <div className={styles.actions}>
-                      <Button appearance="primary" size="small" icon={<VideoRegular />}>
+                      <Button
+                        appearance="primary"
+                        size="small"
+                        icon={<VideoRegular />}
+                        disabled={!links || !m.joinUrl}
+                        onClick={() => m.joinUrl && links?.openUrl(m.joinUrl)}
+                      >
                         Join
                       </Button>
                     </div>
