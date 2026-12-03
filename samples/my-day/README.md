@@ -114,11 +114,53 @@ _Inline (left) + full-screen (right)._
   - `npm start` - local dev server at `https://localhost:4321`
 - Invoke the agent in Copilot and confirm the inline render, expand-to-full-screen, dark/light theming, the **Plan my day** briefing, and the **settings** drawer (toggle temperature units and panel visibility to see the layout re-flow).
 
-Production build, test, and package:
+### Build and package the solution
 
-```bash
-npm run build
+Run these from the solution folder (`samples/my-day`) with **Node.js 22**. If you use nvm for Windows, switch first:
+
+```powershell
+nvm use 22.19.0
+node -v   # should print v22.x
 ```
+
+This solution uses the SPFx [Heft](https://heft.rushstack.io/) toolchain. Install the Heft CLI once (it runs the
+project-local Heft version), or prefix the commands below with `npx`:
+
+```powershell
+npm install -g @rushstack/heft
+```
+
+| Task | Command |
+| --- | --- |
+| Local dev server (`https://localhost:4321`) | `heft start --clean` |
+| Build (debug) | `heft build --clean` |
+| Build and run tests (production) | `heft test --clean --production` |
+| Create the package `sharepoint/solution/my-day.sppkg` | `heft package-solution --production` |
+| Trust the local HTTPS dev certificate | `heft trust-dev-cert` |
+
+Production build, test, and package in one go:
+
+```powershell
+heft test --clean --production && heft package-solution --production
+```
+
+> Before rebuilding, delete any earlier debug package so the linter does not scan it:
+> `Remove-Item -Recurse -Force sharepoint\solution\debug -ErrorAction SilentlyContinue`
+
+`npm run build` runs the same Heft steps plus the repository's registry and package-output checks.
+
+If `heft` fails with **"This program is blocked by group policy"**, your machine blocks the `heft.cmd` launcher.
+Run the same Heft commands through `node` instead, for example:
+
+```powershell
+node node_modules/@rushstack/heft/bin/heft test --clean --production
+node node_modules/@rushstack/heft/bin/heft package-solution --production
+node node_modules/@rushstack/heft/bin/heft start --clean
+```
+
+After uploading `my-day.sppkg` to the App Catalog, a SharePoint admin must approve the requested Microsoft Graph
+permissions under **SharePoint admin center > Advanced > API access**: `User.Read`, `Calendars.Read`, `Tasks.ReadWrite`,
+`Mail.Read` and `Sites.Read.All`. Until a permission is approved, the section that needs it shows a notice instead of data.
 
 Other build commands can be listed using `heft --help`.
 

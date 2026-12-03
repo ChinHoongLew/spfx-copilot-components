@@ -73,19 +73,18 @@ const useStyles = makeStyles({
       maxWidth: '1680px'
     }
   },
-  grid: {
-    display: 'grid',
-    // Auto-fit tracks so the dashboard re-flows to the number of visible
-    // columns and to the available width (3 → 2 → 1) without fixed breakpoints.
-    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-    gap: '20px',
-    alignItems: 'start',
+  // Packed (masonry-style) layout: cards flow top-to-bottom into up to three
+  // columns of at least 320px, and the browser balances the column heights, so a
+  // short card never leaves a hole beside a tall one.
+  board: {
+    columnWidth: '320px',
+    columnCount: 3,
+    columnGap: '20px',
     width: '100%'
   },
-  column: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
+  card: {
+    breakInside: 'avoid',
+    marginBottom: '20px',
     minWidth: 0
   },
   enter: {
@@ -157,43 +156,19 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
   const enterAt = (index: number): string =>
     mergeClasses(styles.enter, delayClasses[Math.min(index, delayClasses.length - 1)]);
 
-  // Group the visible panels into their columns and drop empty columns so the
-  // auto-fit grid re-flows to the number of visible columns.
-  const columns: React.ReactNode[] = [];
-
+  // Visible dashboard cards in reading order; the packed board places them.
+  const cards: { key: string; node: React.ReactNode }[] = [];
   if (isPanelVisible('agenda')) {
-    columns.push(
-      <div key="agenda" className={mergeClasses(styles.column, enterAt(2 + columns.length))}>
-        <AgendaTimeline meetings={data.meetings} now={now} />
-      </div>
-    );
+    cards.push({ key: 'agenda', node: <AgendaTimeline meetings={data.meetings} now={now} /> });
   }
-
-  const middleColumn: React.ReactNode[] = [];
   if (isPanelVisible('tasks')) {
-    middleColumn.push(<TasksPanel key="tasks" tasks={data.tasks} now={now} onToggleTask={onTaskToggle} />);
+    cards.push({ key: 'tasks', node: <TasksPanel tasks={data.tasks} now={now} onToggleTask={onTaskToggle} /> });
   }
   if (isPanelVisible('mail')) {
-    middleColumn.push(<LatestMail key="mail" mail={data.mail} now={now} />);
+    cards.push({ key: 'mail', node: <LatestMail mail={data.mail} now={now} /> });
   }
-  if (middleColumn.length > 0) {
-    columns.push(
-      <div key="middle" className={mergeClasses(styles.column, enterAt(2 + columns.length))}>
-        {middleColumn}
-      </div>
-    );
-  }
-
-  const rightColumn: React.ReactNode[] = [];
   if (isPanelVisible('news')) {
-    rightColumn.push(<NewsWall key="news" news={data.news} now={now} />);
-  }
-  if (rightColumn.length > 0) {
-    columns.push(
-      <div key="right" className={mergeClasses(styles.column, enterAt(2 + columns.length))}>
-        {rightColumn}
-      </div>
-    );
+    cards.push({ key: 'news', node: <NewsWall news={data.news} now={now} /> });
   }
 
   return (
@@ -216,7 +191,15 @@ const MyDayFullscreen: React.FunctionComponent<IMyDayFullscreenProps> = (props) 
             </div>
           )}
 
-          {columns.length > 0 && <div className={styles.grid}>{columns}</div>}
+          {cards.length > 0 && (
+            <div className={styles.board}>
+              {cards.map((card, index) => (
+                <div key={card.key} className={mergeClasses(styles.card, enterAt(2 + index))}>
+                  {card.node}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className={styles.footer}>
             <Text size={200}>AI-generated data for the scenario demo</Text>
